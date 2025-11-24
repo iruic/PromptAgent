@@ -1,0 +1,24 @@
+server:
+  port: 9002
+  servlet:
+    context-path: /user
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-request: true
+      force-response: true
+logging:
+  charset:
+    console: UTF-8
+  file:
+    charset: UTF-8
+# JWT配置
+jwt:
+  secret: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  expiration: 86400000 # 24小时，单位毫秒
+  algorithm: HS256
+  # Jackson JSON配置（可选，优化日期格式）
+jackson:
+  date-format: yyyy-MM-dd HH:mm:ss
+  time-zone: GMT+8

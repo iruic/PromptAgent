@@ -1,0 +1,38 @@
+server:
+  port: 9001
+  servlet:
+    context-path: /ai
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-request: true
+      force-response: true
+logging:
+  charset:
+    console: UTF-8
+  file:
+    charset: UTF-8
+# LangChain4J 对接 DeepSeek 的配置（对应 deepSeekConfig 类的占位符）
+langchain4j:
+  open-ai:
+    chat-model:
+      base-url: https://api.deepseek.com/v1  # DeepSeek 接口基础路径（必须带 /v1）
+      api-key: sk-ac3a7d01cbc5444899a3af2e6a201ae8  # 你的 DeepSeek API 密钥
+      model-name: deepseek-chat  # 使用的模型名称（如 deepseek-coder-v2 等）
+      # 可选：添加其他配置（如超时时间、最大 Token 数）
+      timeout: 30000  # 超时时间（毫秒）
+      max-tokens: 2048  # 单次响应最大 Token 数
+deepseek:
+  api-key: sk-ac3a7d01cbc5444899a3af2e6a201ae8
+  base-url: https://api.deepseek.com
+  model-name: deepseek-chat
+# JWT配置
+jwt:
+  secret: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  expiration: 14200000 # 2小时，单位毫秒
+  algorithm: HS256
+  refresh-threshold: 300000
+jackson:
+  date-format: yyyy-MM-dd HH:mm:ss
+  time-zone: GMT+8

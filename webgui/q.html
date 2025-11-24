@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON数据发送示例</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #6e8efb;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(110, 142, 251, 0.2);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .response-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #6e8efb;
+        }
+        
+        .response-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #444;
+        }
+        
+        #response {
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .cors-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>登录示例</h1>
+        
+        <form id="jsonForm">
+            <div class="form-group">
+                <label for="phone">手机号</label>
+                <input type="tel" id="phone" placeholder="请输入手机号" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码" required>
+            </div>
+            
+            <button type="submit">发送数据</button>
+        </form>
+        
+        <div id="statusMessage" class="status hidden"></div>
+        
+        <div class="cors-info">
+            <strong>CORS提示:</strong> 如果遇到跨域问题，请确保后端服务器已正确配置CORS策略。
+        </div>
+        
+        <div class="response-container">
+            <div class="response-title">服务器响应：</div>
+            <div id="response">尚未发送请求</div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('jsonForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // 获取输入值
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            
+            // 创建要发送的数据对象
+            const data = {
+                phone: phone,
+                password: password
+            };
+            
+            // 显示加载状态
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = '发送中...';
+            statusElement.className = 'status';
+            statusElement.classList.remove('hidden');
+            
+            try {
+                // 发送POST请求
+                const response = await fetch('http://localhost:9002/user/users/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                // 检查响应状态
+                if (!response.ok) {
+                    // 尝试获取错误信息
+                    let errorMsg = `HTTP错误! 状态: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.message || errorMsg;
+                    } catch (e) {
+                        // 如果响应不是JSON，使用状态文本
+                        errorMsg = response.statusText || errorMsg;
+                    }
+                    throw new Error(errorMsg);
+                }
+                
+                // 解析响应数据
+                const responseData = await response.json();
+                
+                // 显示成功状态
+                statusElement.textContent = '请求成功!';
+                statusElement.classList.add('success');
+                
+                // 显示响应数据
+                document.getElementById('response').textContent = JSON.stringify(responseData, null, 2);
+                
+            } catch (error) {
+                console.error('请求错误:', error);
+                
+                // 显示更详细的错误信息
+                let errorMessage = error.message;
+                
+                // 处理CORS错误
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMessage = '网络请求失败。可能的原因：\n' +
+                                  '1. 服务器未启动或地址错误\n' +
+                                  '2. CORS(跨域)策略阻止了请求\n' +
+                                  '3. 网络连接问题\n\n' +
+                                  '请检查服务器是否运行在 http://localhost:9002 并已正确配置CORS。';
+                    statusElement.classList.add('warning');
+                } else {
+                    statusElement.classList.add('error');
+                }
+                
+                statusElement.textContent = `错误: ${errorMessage}`;
+                
+                // 显示错误信息
+                document.getElementById('response').textContent = errorMessage;
+            }
+        });
+    </script>
+</body>
+</html>
